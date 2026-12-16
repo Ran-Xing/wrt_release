@@ -70,12 +70,14 @@ update_vantage() {
     mv "$tmp_dir/luci-app-vantage" "$dst_app_path"
     rm -rf "$tmp_dir"
 
+    local boot_script_dir="$BUILD_DIR/package/base-files/files"
     local compatibility_patch="$BASE_PATH/patches/luci-theme-vantage-bootstrap-migration.patch"
     if [[ "$REPO_URL" == "https://github.com/padavanonly/immortalwrt-mt798x-6.6.git" &&
           "$REPO_BRANCH" == "openwrt-24.10-6.6" ]]; then
         compatibility_patch="$BASE_PATH/patches/luci-theme-vantage-padavanonly-migration.patch"
+    elif [ -f "$boot_script_dir/etc/init.d/boot" ] && ! grep -q '/proc/jffs2_bbc' "$boot_script_dir/etc/init.d/boot"; then
+        compatibility_patch="$BASE_PATH/patches/luci-theme-vantage-bootstrap-no-jffs2-migration.patch"
     fi
-    local boot_script_dir="$BUILD_DIR/package/base-files/files"
     if ! patch --batch --forward --fuzz=0 --dry-run -d "$boot_script_dir" -p1 < "$compatibility_patch" ||
        ! patch --batch --forward --fuzz=0 -d "$boot_script_dir" -p1 < "$compatibility_patch"; then
         echo "错误：无法应用 LuCI 主题配置迁移补丁" >&2

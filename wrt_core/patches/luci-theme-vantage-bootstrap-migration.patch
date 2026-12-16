@@ -1,6 +1,6 @@
 --- a/etc/init.d/boot
 +++ b/etc/init.d/boot
-@@ -19,5 +19,20 @@
+@@ -19,6 +19,21 @@
  	rm -f $applied
  }
  
@@ -21,6 +21,7 @@
 +
  boot() {
  	[ -f /proc/mounts ] || /sbin/mount_root
+ 	[ -f /proc/jffs2_bbc ] && echo "S" > /proc/jffs2_bbc
 @@ -51,6 +66,7 @@
  	/sbin/kmodloader
  
